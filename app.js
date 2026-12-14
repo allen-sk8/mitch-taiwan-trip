@@ -1,5 +1,9 @@
 (() => {
   const STORAGE_KEY = "mitch_taiwan_trip_v1";
+  // Apps Script web app that appends Mitch's picks to a Google Sheet ("" = off).
+  const RESULT_URL = "";
+  const SENT_KEY = STORAGE_KEY + "_sent";
+  let sendingSig = null;
 
   const state = {
     lang: "en",
@@ -85,6 +89,49 @@
     toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2400);
   }
 
+  // Sends the current picks once per distinct combination.
+  async function sendPicks() {
+    if (!RESULT_URL) return;
+    const pick = (d) =>
+      CARDS.filter((c) => state.decisions[c.id] === d).map((c) => `${c.en.title} (${c.zh.title})`);
+    const data = { must: pick("super"), liked: pick("like"), skipped: pick("nope"), lang: state.lang };
+    if (!data.must.length && !data.liked.length && !data.skipped.length) return;
+
+    const sig = JSON.stringify([data.must, data.liked, data.skipped].map((l) => l.join("|")));
+    let lastSent = null;
+    try {
+      lastSent = localStorage.getItem(SENT_KEY);
+    } catch (_) {
+      // ignore storage errors
+    }
+    if (sig === sendingSig) return;
+    if (sig === lastSent) return setSendStatus("sentOk");
+
+    sendingSig = sig;
+    setSendStatus("sending");
+    try {
+      // A plain string body keeps this a "simple" request, which Apps Script accepts cross-origin.
+      const res = await fetch(RESULT_URL, { method: "POST", body: JSON.stringify(data), keepalive: true });
+      if (!(await res.json()).ok) throw new Error("rejected");
+      try {
+        localStorage.setItem(SENT_KEY, sig);
+      } catch (_) {
+        // ignore storage errors
+      }
+      setSendStatus("sentOk");
+    } catch (_) {
+      setSendStatus("sendFail");
+    } finally {
+      sendingSig = null;
+    }
+  }
+
+  function setSendStatus(key) {
+    const el = document.getElementById("sendStatus");
+    el.setAttribute("data-i18n", key);
+    el.textContent = t(key);
+  }
+
   function getFilteredCards() {
     return CARDS.filter((c) => {
       if (state.filter === "all") return true;
@@ -101,7 +148,7 @@
     document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
-      el.textContent = t(key);
+      el.textContent = t(key === "summarySub" && RESULT_URL ? "summarySubAuto" : key);
     });
     langToggle.querySelector(".lang-label").textContent =
       state.lang === "en" ? "EN / 繁中" : "繁中 / EN";
@@ -195,6 +242,7 @@
     }
 
     updateStats();
+    if (CARDS.every((c) => state.decisions[c.id])) sendPicks();
   }
 
   function attachSwipeHandlers(cardEl, cardId) {
@@ -476,16 +524,22 @@
   openMatchesBtn.addEventListener("click", () => {
     renderSummary();
     matchesModal.classList.remove("hidden");
+    sendPicks();
   });
 
   viewSummaryBtn.addEventListener("click", () => {
     renderSummary();
     matchesModal.classList.remove("hidden");
+    sendPicks();
   });
 
-  closeMatchesBtn.addEventListener("click", () => matchesModal.classList.add("hidden"));
+  function closeMatches() {
+    matchesModal.classList.add("hidden");
+    sendPicks();
+  }
+  closeMatchesBtn.addEventListener("click", closeMatches);
   matchesModal.addEventListener("click", (e) => {
-    if (e.target === matchesModal) matchesModal.classList.add("hidden");
+    if (e.target === matchesModal) closeMatches();
   });
 
   resetDeckBtn.addEventListener("click", () => {
@@ -524,7 +578,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (!matchesModal.classList.contains("hidden")) {
-      if (e.key === "Escape") matchesModal.classList.add("hidden");
+      if (e.key === "Escape") closeMatches();
       return;
     }
     if (!detailModal.classList.contains("hidden")) {
