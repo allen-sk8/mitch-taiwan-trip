@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mitch's Taiwan Road Trip · Curated Swipe Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">AU / TW</div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Mitch's Taiwan Trip</h1>
+          <p class="brand-sub" data-i18n="appSubtitle">Apr–May 2027 · Taipei to Kaohsiung Concert</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="langToggle" class="pill-btn" title="Switch Language">
+          <span class="lang-label">EN / 繁中</span>
+        </button>
+        <button id="openMatchesBtn" class="pill-btn pill-accent">
+          <span data-i18n="matchesBtn">Matches</span>
+          <span id="matchCountBadge" class="count-badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress & Region Filter -->
+    <section class="controls-bar">
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" data-filter="all" data-i18n="filterAll">All Stops (36)</button>
+        <button class="filter-pill" data-filter="north" data-i18n="filterNorth">North 台北</button>
+        <button class="filter-pill" data-filter="central" data-i18n="filterCentral">Central 苗栗/台中</button>
+        <button class="filter-pill" data-filter="mountain" data-i18n="filterMountain">Mountains 山海</button>
+        <button class="filter-pill" data-filter="south" data-i18n="filterSouth">South 台南/高雄</button>
+        <button class="filter-pill" data-filter="veg" data-i18n="filterVeg">Veg Eats 蔬食</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-text">
+          <span id="progressCount">0 / 36</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Swipe Stage -->
+    <main class="stage-area">
+      <div id="cardStack" class="card-stack" aria-live="polite">
+        <!-- Cards injected by app.js -->
+      </div>
+
+      <!-- Empty / Finished State -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h2 data-i18n="doneTitle">All stops reviewed</h2>
+        <p data-i18n="doneDesc">Your custom Taipei-to-Kaohsiung road trip wishlist is ready to review and share.</p>
+        <div class="empty-actions">
+          <button id="viewSummaryBtn" class="primary-btn" data-i18n="viewSummary">View Match List</button>
+          <button id="resetDeckBtn" class="secondary-btn" data-i18n="resetDeck">Swipe Again</button>
+        </div>
+      </div>
+
+      <!-- Action Dock -->
+      <div id="actionDock" class="action-dock">
+        <button id="btnUndo" class="dock-btn dock-sm" title="Undo (Z)" aria-label="Undo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btnNope" class="dock-btn dock-lg dock-nope" title="Skip (Left Arrow)" aria-label="Skip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button id="btnSuper" class="dock-btn dock-md dock-super" title="Must Do (Up Arrow)" aria-label="Must Do">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button id="btnLike" class="dock-btn dock-lg dock-like" title="Like (Right Arrow)" aria-label="Like">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button id="btnInfo" class="dock-btn dock-sm" title="Details (Space)" aria-label="More Info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+      </div>
+
+      <p class="keyboard-hint" data-i18n="keyboardHint">Drag card or press Left Skip · Up Must-Do · Right Like · Space Details</p>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet detail-sheet">
+      <button id="closeDetailBtn" class="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="detail-hero">
+        <img id="detailImg" src="" alt="" />
+        <div class="detail-hero-overlay">
+          <span id="detailRegionBadge" class="tag-pill"></span>
+          <h2 id="detailTitle"></h2>
+          <p id="detailSub" class="detail-sub"></p>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-meta-grid">
+          <div class="meta-box">
+            <span class="meta-label" data-i18n="metaDrive">DRIVE & ROUTE</span>
+            <span id="detailDrive" class="meta-val"></span>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label" data-i18n="metaBestTime">BEST TIME</span>
+            <span id="detailTime" class="meta-val"></span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3 data-i18n="aboutPlace">Curator's Note</h3>
+          <p id="detailDesc"></p>
+        </div>
+
+        <div class="detail-section veg-box">
+          <h3 data-i18n="vegGuide">Vegetarian Dining (Egg & Dairy Friendly)</h3>
+          <p id="detailVeg"></p>
+        </div>
+
+        <div class="detail-section tip-box">
+          <h3 data-i18n="proTip">Local Tip</h3>
+          <p id="detailTip"></p>
+        </div>
+
+        <div class="detail-actions">
+          <button id="detailNopeBtn" class="secondary-btn" data-i18n="skipBtn">Skip</button>
+          <button id="detailSuperBtn" class="gold-btn" data-i18n="superBtn">Must Do</button>
+          <button id="detailLikeBtn" class="primary-btn" data-i18n="likeBtn">Like</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matches Summary Modal -->
+  <div id="matchesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet summary-sheet">
+      <div class="summary-header">
+        <div>
+          <h2 data-i18n="summaryTitle">Mitch's Taiwan Match List</h2>
+          <p data-i18n="summarySub">Copy & share this list so we can lock in the 4–7 day route.</p>
+        </div>
+        <button id="closeMatchesBtn" class="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="summary-stats">
+        <div class="stat-pill stat-super">
+          <span class="stat-dot dot-super"></span> <strong id="statSuperCount">0</strong> <span data-i18n="statMust">Must-Do</span>
+        </div>
+        <div class="stat-pill stat-like">
+          <span class="stat-dot dot-like"></span> <strong id="statLikeCount">0</strong> <span data-i18n="statLiked">Liked</span>
+        </div>
+        <div class="stat-pill stat-skip">
+          <span class="stat-dot dot-skip"></span> <strong id="statSkipCount">0</strong> <span data-i18n="statSkipped">Skipped</span>
+        </div>
+      </div>
+
+      <div id="summaryContent" class="summary-content">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="summary-footer">
+        <button id="copySummaryBtn" class="primary-btn">
+          <span data-i18n="copyResult">Copy Wishlist for Line / WhatsApp</span>
+        </button>
+        <button id="downloadSummaryBtn" class="secondary-btn" data-i18n="downloadTxt">Download .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
