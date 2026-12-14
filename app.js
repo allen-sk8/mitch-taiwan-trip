@@ -422,7 +422,7 @@
           const copy = c[state.lang];
           return `
             <div class="summary-item">
-              <img src="${c.image}" alt="${copy.title}" />
+              <img src="${c.image}" alt="${copy.title}" loading="lazy" decoding="async" />
               <div class="summary-item-info">
                 <h4>${copy.title}</h4>
                 <p>${copy.regionLabel} · ${copy.kicker}</p>
