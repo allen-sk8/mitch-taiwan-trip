@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = "mitch_taiwan_trip_v1";
   // Apps Script web app that appends Mitch's picks to a Google Sheet ("" = off).
-  const RESULT_URL = "";
+  const RESULT_URL = "https://script.google.com/macros/s/AKfycbxODddOpQaJuLEc1pk7mKojAwuyT3d-m5To2fHeWFn6MxbRfq7H3tynoo9GTKzCty_E/exec";
   const SENT_KEY = STORAGE_KEY + "_sent";
   let sendingSig = null;
 
